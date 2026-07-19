@@ -21,7 +21,7 @@ The Laravel facade and service provider are registered through auto-discovery, s
 This package publishes a Laravel facade for easier usage:
 
 ```php
-use KodeFarmers\NepalData\Facades\NepalData;
+use Kodefarmers\NepalData\Facades\NepalData;
 
 return NepalData::all(); // returns all data i.e provinces with its districts with its localbodies
 return NepalData::all('devanagari'); // returns all data in nepali text

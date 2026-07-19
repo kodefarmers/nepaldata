@@ -1,30 +1,87 @@
 {
-  "name": "kodefarmers/nepaldata",
-  "description": "A laravel package to fetch Nepal data (Provinces, Districts, Municipalities).",
-  "type": "library",
-  "license": "MIT",
-  "autoload": {
-    "psr-4": {
-      "KodeFarmers\\NepalData\\": "src/"
-    }
-  },
-  "authors": [
-    {
-      "name": "Shivaji Chalise",
-      "email": "respond2shivaji@gmail.com"
-    }
-  ],
-  "require-dev": {
-    "orchestra/testbench": "^10.0.0"
-  },
-  "scripts": {
-    "test": "phpunit"
-  },
-  "extra": {
-    "laravel": {
-      "providers": [
-        "KodeFarmers\\NepalData\\NepalDataServiceProvider"
-      ]
-    }
-  }
+    "name": "kodefarmers/nepaldata",
+    "description": "A Laravel package for accessing Nepal's administrative divisions, including provinces, districts, and local governments.",
+    "type": "library",
+    "keywords": [
+        "laravel",
+        "laravel-package",
+        "nepal",
+        "nepal-data",
+        "provinces",
+        "districts",
+        "municipalities",
+        "local-governments",
+        "administrative-divisions",
+        "geo"
+    ],
+    "homepage": "https://github.com/kodefarmers/nepaldata",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Shivaji Chalise",
+            "email": "respond2shivaji@gmail.com",
+            "role": "Maintainer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/kodefarmers/nepaldata/issues",
+        "source": "https://github.com/kodefarmers/nepaldata"
+    },
+    "require": {
+        "php": "^8.2"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.14",
+        "larastan/larastan": "^3.0",
+        "orchestra/testbench": "^11.0.0||^10.0.0||^9.0.0",
+        "pestphp/pest": "^4.0",
+        "pestphp/pest-plugin-arch": "^4.0",
+        "pestphp/pest-plugin-laravel": "^4.0",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Kodefarmers\\NepalData\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Kodefarmers\\NepalData\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": "@composer run prepare",
+        "prepare": "@php vendor/bin/testbench package:discover --ansi",
+        "analyse": "vendor/bin/phpstan analyse --memory-limit=1G",
+        "format": "vendor/bin/pint",
+        "test": "vendor/bin/pest",
+        "test-coverage": "vendor/bin/pest --coverage",
+        "ci": [
+            "@composer format -- --test",
+            "@composer analyse",
+            "@composer test"
+        ]
+    },
+    "config": {
+        "sort-packages": true,
+        "preferred-install": "dist",
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Kodefarmers\\NepalData\\NepalDataServiceProvider"
+            ],
+            "aliases": {
+                "NepalData": "Kodefarmers\\NepalData\\Facades\\NepalData"
+            }
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
 }

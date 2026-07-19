@@ -1,18 +1,19 @@
-/node_modules
-/public/build
-/public/hot
-/public/storage
-/storage/*.key
+# Composer Related
+composer.lock
 /vendor
-.env
-.env.backup
-.env.production
+
+# Caches
+.phpunit.cache
 .phpunit.result.cache
-Homestead.json
-Homestead.yaml
-auth.json
-npm-debug.log
-yarn-error.log
-/.fleet
-/.idea
-/.vscode
+/build
+
+# IDE Helper
+_ide_helper.php
+_ide_helper_models.php
+
+# Misc
+phpunit.xml
+phpstan.neon
+testbench.yaml
+/docs
+/coverage

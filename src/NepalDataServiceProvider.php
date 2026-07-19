@@ -1,67 +1,33 @@
 <?php
 
-namespace KodeFarmers\NepalData;
+declare(strict_types=1);
+
+namespace Kodefarmers\NepalData;
 
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Route;
-use KodeFarmers\NepalData\Facades\NepalData;
 
 class NepalDataServiceProvider extends ServiceProvider
 {
-  public function boot()
-  {
-    $this->registerResources();
-  }
+    public function boot(): void
+    {
+        $this->registerResources();
+    }
 
-  public function register()
-  {
-  }
+    public function register(): void {}
 
-  /**
-   * Register the package resources.
-   *
-   * @return void
-   */
-  private function registerResources()
-  {
-    $this->registerFacades();
-    /* $this->registerRoutes(); */
-  }
+    /**
+     * Register any bindings to the app.
+     */
+    protected function registerFacades(): void
+    {
+        $this->app->bind('NepalData', fn ($app) => new NepalData());
+    }
 
-  /**
-   * Register the package routes.
-   *
-   * @return void
-   */
-  /* protected function registerRoutes() */
-  /* { */
-  /*   Route::group($this->routeConfiguration(), function () { */
-  /*     $this->loadRoutesFrom(__DIR__ . '/../routes/web.php'); */
-  /*   }); */
-  /* } */
-
-  /**
-   * Get the Press route group configuration array.
-   *
-   * @return array
-   */
-  /* private function routeConfiguration() */
-  /* { */
-  /*   return [ */
-  /*     'prefix' => NepalData::path(), */
-  /*     'namespace' => 'KodeFarmers\NepalData\Http\Controllers', */
-  /*   ]; */
-  /* } */
-
-  /**
-   * Register any bindings to the app.
-   *
-   * @return void
-   */
-  protected function registerFacades()
-  {
-    $this->app->bind('NepalData', function ($app) {
-      return new \KodeFarmers\NepalData\NepalData();
-    });
-  }
+    /**
+     * Register the package resources.
+     */
+    private function registerResources(): void
+    {
+        $this->registerFacades();
+    }
 }

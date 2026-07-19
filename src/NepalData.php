@@ -1,13 +1,14 @@
 <?php
 
-namespace KodeFarmers\NepalData;
+declare(strict_types=1);
+
+namespace Kodefarmers\NepalData;
 
 /**
  * Class NepalData
  *
  * Provides methods to access Nepal-related data such as provinces and districts.
  *
- * @package KodeFarmers\NepalData
  * @property bool $withDistricts Indicates if provinces should include districts.
  * @property bool $withLocalBodies Indicates if districts should include localbodies.
  *
@@ -41,12 +42,12 @@ class NepalData
     /**
      * Get all data.
      *
-     * @param string $lang Language (english, nepali, devanagari).
+     * @param  string  $lang  Language (english, nepali, devanagari).
      * @return array All data.
      */
     public function all($lang = 'english'): array
     {
-        if($lang == 'nepali' || $lang == 'devanagari') {
+        if ($lang === 'nepali' || $lang === 'devanagari') {
             return $this->getAllDataInDevanagari();
         }
 
@@ -56,19 +57,20 @@ class NepalData
     /**
      * Get provinces.
      *
-     * @param string $lang Language (english, nepali, devanagari).
+     * @param  string  $lang  Language (english, nepali, devanagari).
      * @return array Provinces data.
      */
     public function provinces($lang = 'english'): array
     {
-        if($this->withDistricts){
-            if($lang == 'nepali' || $lang == 'devanagari') {
+        if ($this->withDistricts) {
+            if ($lang === 'nepali' || $lang === 'devanagari') {
                 return $this->getProvincesWithDistrictsInDevanagari();
             }
+
             return $this->getProvincesWithDistricts();
         }
 
-        if($lang == 'nepali' || $lang == 'devanagari') {
+        if ($lang === 'nepali' || $lang === 'devanagari') {
             return $this->getProvincesInDevanagari();
         }
 
@@ -78,19 +80,20 @@ class NepalData
     /**
      * Get districts.
      *
-     * @param string $lang Language (english, nepali, devanagari).
+     * @param  string  $lang  Language (english, nepali, devanagari).
      * @return array Districts data.
      */
     public function districts($lang = 'english'): array
     {
-        if($this->withLocalBodies){
-            if($lang == 'nepali' || $lang == 'devanagari') {
+        if ($this->withLocalBodies) {
+            if ($lang === 'nepali' || $lang === 'devanagari') {
                 return $this->getDistrictsWithLocalBodiesInDevanagari($this->onlyAdministrations);
             }
+
             return $this->getDistrictsWithLocalBodies($this->onlyAdministrations);
         }
 
-        if($lang == 'nepali' || $lang == 'devanagari') {
+        if ($lang === 'nepali' || $lang === 'devanagari') {
             return $this->getDistrictsInDevanagari();
         }
 
@@ -100,23 +103,22 @@ class NepalData
     /**
      * Specify the data to include (district or localbody).
      *
-     * @param string $with Data to include ('district', 'localbody').
-     * @return NepalData
+     * @param  string  $with  Data to include ('district', 'localbody').
      */
-    public function with(string $with): NepalData
+    public function with(string $with): self
     {
-        if($with == 'districts' || $with == 'district') {
+        if ($with === 'districts' || $with === 'district') {
             $this->withDistricts = true;
-        } else if($with == 'localbodies' || $with == 'localbody') {
+        } elseif ($with === 'localbodies' || $with === 'localbody') {
             $this->withLocalBodies = true;
         }
 
         return $this;
     }
 
-    public function only(string $only): NepalData
+    public function only(string $only): self
     {
-        if($only == 'administrations' || $only == 'administration') {
+        if ($only === 'administrations' || $only === 'administration') {
             $this->onlyAdministrations = true;
         }
 
@@ -155,6 +157,7 @@ class NepalData
     private function getProvinces(): array
     {
         require 'Datas/provinces.php';
+
         return $provinces;
     }
 
@@ -166,6 +169,7 @@ class NepalData
     private function getProvincesInDevanagari(): array
     {
         require 'Datas/provinces.php';
+
         return $provincesInDevanagari;
     }
 
@@ -177,6 +181,7 @@ class NepalData
     private function getProvincesWithDistricts(): array
     {
         require 'Datas/provincesWithDistricts.php';
+
         return $provincesWithDistricts;
     }
 
@@ -188,6 +193,7 @@ class NepalData
     private function getProvincesWithDistrictsInDevanagari(): array
     {
         require 'Datas/provincesWithDistricts.php';
+
         return $provincesWithDistrictsInDevanagari;
     }
 
@@ -199,6 +205,7 @@ class NepalData
     private function getDistricts(): array
     {
         require 'Datas/districts.php';
+
         return $districts;
     }
 
@@ -210,13 +217,14 @@ class NepalData
     private function getDistrictsInDevanagari(): array
     {
         require 'Datas/districts.php';
+
         return $districtsInDevanagari;
     }
 
     /**
      * Get the topmost parent key with the leafnodes values.
      *
-     * @param array $array.
+     * @param  array  $array.
      * @return array.
      */
     private function getLeafNodes($array, $lang = 'english'): array
@@ -228,11 +236,11 @@ class NepalData
         $na = 'Na.Pa.';
         $ga = 'Ga.Pa.';
 
-        if($lang == 'devanagari'){
-            $ma = "म.न.पा.";
-            $upa = "उप-म.";
-            $na = "न.पा.";
-            $ga = "गा.पा.";
+        if ($lang === 'devanagari') {
+            $ma = 'म.न.पा.';
+            $upa = 'उप-म.';
+            $na = 'न.पा.';
+            $ga = 'गा.पा.';
         }
 
         foreach ($array as $key => $value) {
@@ -242,7 +250,6 @@ class NepalData
             array_push($province[$key], ...$value[$upa]);
             array_push($province[$key], ...$value[$na]);
             array_push($province[$key], ...$value[$ga]);
-
         }
 
         return $province;
@@ -251,14 +258,14 @@ class NepalData
     /**
      * Get districts with localbodies data.
      *
-     * @param boolean $onlyAdministrations.
+     * @param  bool  $onlyAdministrations.
      * @return array Provinces data.
      */
     private function getDistrictsWithLocalBodies($onlyAdministrations = false): array
     {
         require 'Datas/districtsWithLocalBodies.php';
 
-        if($onlyAdministrations){
+        if ($onlyAdministrations) {
             return $this->getLeafNodes($districtsWithLocalBodies);
         }
 
@@ -268,15 +275,15 @@ class NepalData
     /**
      * Get districts with localbodies data in devanagari.
      *
-     * @param boolean $onlyAdministrations.
+     * @param  bool  $onlyAdministrations.
      * @return array Provinces data.
      */
     private function getDistrictsWithLocalBodiesInDevanagari($onlyAdministrations = false): array
     {
         require 'Datas/districtsWithLocalBodies.php';
 
-        if($onlyAdministrations){
-            return $this->getLeafNodes($districtsWithLocalBodiesInDevanagari, "devanagari");
+        if ($onlyAdministrations) {
+            return $this->getLeafNodes($districtsWithLocalBodiesInDevanagari, 'devanagari');
         }
 
         return $districtsWithLocalBodiesInDevanagari;

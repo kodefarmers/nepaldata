@@ -1,6 +1,8 @@
 <?php
 
-namespace KodeFarmers\NepalData\Datas;
+declare(strict_types=1);
+
+namespace Kodefarmers\NepalData\Datas;
 
 $provinces = [
     'Koshi',
@@ -15,7 +17,7 @@ $provinces = [
 $provincesInDevanagari = [
     'कोशी',
     'मधेश',
-    "बागमती",
+    'बागमती',
     'गण्डकी',
     'लुम्बिनी',
     'कर्णाली',

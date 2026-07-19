@@ -1,0 +1,17 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: max
+
+    paths:
+        - src
+        - tests
+
+    excludePaths:
+        analyse:
+            - tests/ArchTest.php
+
+    tmpDir: build/phpstan
+
+    reportUnmatchedIgnoredErrors: true
