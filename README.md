@@ -5,7 +5,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/kodefarmers/nepaldata/ci.yml?branch=main&label=CI&style=for-the-badge)](https://github.com/kodefarmers/nepaldata/actions/workflows/ci.yml)
 [![Total Downloads](https://img.shields.io/packagist/dt/kodefarmers/nepaldata?style=for-the-badge)](https://packagist.org/packages/kodefarmers/nepaldata)
 
-![NepalData Banner](https://raw.githubusercontent.com/kodefarmers/nepaldata/refs/heads/main/assets/nepaldata-github-preview.png)
+![NepalData Banner](https://raw.githubusercontent.com/kodefarmers/nepaldata/refs/heads/main/assets/nepaldata-github-preview.png?v=2)
 
 NepalData provides Nepal's provinces, districts, and local levels in English and Nepali. The bundled snapshot includes 7 provinces, 77 districts, and 721 local levels per language, covering metropolitan cities, sub-metropolitan cities, municipalities, and rural municipalities. These counts describe the [bundled data](DATA.md), not the current official registry.
 
