@@ -1,0 +1,7 @@
+{
+    "preset": "psr12",
+    "exclude": ["src/Datas"],
+    "rules": {
+        "no_unused_imports": true
+    }
+}

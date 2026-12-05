@@ -1,0 +1,121 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  standalone:
+    name: Standalone / PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          coverage: none
+      - name: Install as a standalone consumer
+        run: |
+          consumer=$(mktemp -d)
+          composer --working-dir="$consumer" init --name=nepaldata/standalone-smoke --no-interaction
+          composer --working-dir="$consumer" config repositories.nepaldata path "$GITHUB_WORKSPACE"
+          composer --working-dir="$consumer" require 'kodefarmers/nepaldata:@dev' --no-interaction --prefer-dist --no-progress
+          php tests/Standalone/smoke.php "$consumer/vendor/autoload.php"
+
+  laravel:
+    name: Laravel ${{ matrix.laravel }} / PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '7.4', laravel: '8', testbench: '6.48', phpunit: '9.6' }
+          - { php: '8.0', laravel: '8', testbench: '6.48', phpunit: '9.6' }
+          - { php: '8.0', laravel: '9', testbench: '7.59', phpunit: '9.6' }
+          - { php: '8.1', laravel: '8', testbench: '6.48', phpunit: '9.6' }
+          - { php: '8.1', laravel: '9', testbench: '7.59', phpunit: '9.6' }
+          - { php: '8.1', laravel: '10', testbench: '8.40', phpunit: '10.5' }
+          - { php: '8.2', laravel: '9', testbench: '7.59', phpunit: '9.6' }
+          - { php: '8.2', laravel: '10', testbench: '8.40', phpunit: '10.5' }
+          - { php: '8.2', laravel: '11', testbench: '9.19', phpunit: '11.5' }
+          - { php: '8.2', laravel: '12', testbench: '10.13', phpunit: '11.5' }
+          - { php: '8.3', laravel: '10', testbench: '8.40', phpunit: '10.5' }
+          - { php: '8.3', laravel: '11', testbench: '9.19', phpunit: '11.5' }
+          - { php: '8.3', laravel: '12', testbench: '10.13', phpunit: '12.5' }
+          - { php: '8.3', laravel: '13', testbench: '11.3.1', phpunit: '12.5' }
+          - { php: '8.4', laravel: '11', testbench: '9.19', phpunit: '11.5' }
+          - { php: '8.4', laravel: '12', testbench: '10.13', phpunit: '12.5' }
+          - { php: '8.4', laravel: '13', testbench: '11.3.1', phpunit: '12.5' }
+          - { php: '8.5', laravel: '12', testbench: '10.13', phpunit: '12.5' }
+          - { php: '8.5', laravel: '13', testbench: '11.3.1', phpunit: '12.5' }
+          - { php: '8.6', laravel: '13', testbench: '11.3.1', phpunit: '12.5' }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_sqlite
+          tools: composer:v2
+          coverage: none
+      - name: Resolve the matching development dependencies
+        env:
+          PHP_MINOR: ${{ matrix.php }}
+          LARAVEL: ${{ matrix.laravel }}
+          TESTBENCH: ${{ matrix.testbench }}
+          PHPUNIT: ${{ matrix.phpunit }}
+        run: |
+          # Allow only the unpatched dependencies needed in legacy test jobs; keep audit reports visible.
+          if [[ "$LARAVEL" -lt 12 ]]; then
+            packages=("laravel/framework:^${LARAVEL}.0")
+            if [[ "$LARAVEL" == 8 ]]; then
+              packages+=("league/flysystem:^1.1")
+            fi
+            if [[ "$PHP_MINOR" == 7.4 ]]; then
+              packages+=("zbateson/mail-mime-parser:^2.0")
+            fi
+            if [[ "$LARAVEL/$PHP_MINOR" == "9/8.0" ]]; then
+              for component in http-foundation http-kernel mailer mime process routing yaml; do
+                packages+=("symfony/$component:6.0.*")
+              done
+            fi
+            ignore=$(jq -cn '$ARGS.positional | map(split(":") | {(.[0]): {constraint: .[1], "on-audit": false}}) | add' \
+              --args "${packages[@]}")
+            composer config --json policy.advisories.ignore "$ignore"
+          fi
+          composer update --with "laravel/framework:^${LARAVEL}.0" \
+            --with "orchestra/testbench:^${TESTBENCH}" --with "phpunit/phpunit:^${PHPUNIT}" \
+            --prefer-dist --no-interaction --no-progress
+          composer check-platform-reqs
+      - run: composer test -- --fail-on-warning --fail-on-risky
+
+  quality:
+    name: Formatting, analysis, and coverage
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2, pint
+          coverage: xdebug
+      - run: composer validate --strict
+      - run: composer update --prefer-dist --no-interaction --no-progress
+      - run: composer dump-autoload --optimize --strict-psr
+      - run: pint --test
+      - run: composer analyse
+      - run: composer test -- --fail-on-warning --fail-on-risky --fail-on-deprecation --coverage-filter src --coverage-text
+      - name: Verify the Composer archive
+        run: |
+          output=$(mktemp -d)
+          composer archive --format=zip --dir="$output" --file=nepaldata
+          unzip -Z1 "$output/nepaldata.zip" > "$output/files"
+          diff -u <(git ls-files src) <(grep '^src/.*[^/]$' "$output/files" | LC_ALL=C sort)
+          if grep -E '^(\.env|\.phpunit|auth\.json$|composer\.lock$|(tests|vendor)(/|$))' "$output/files"; then
+            exit 1
+          fi

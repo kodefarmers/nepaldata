@@ -1,8 +1,18 @@
 {
   "name": "kodefarmers/nepaldata",
-  "description": "A laravel package to fetch Nepal data (Provinces, Districts, Municipalities).",
+  "description": "Nepal's provinces, districts, and local levels in English and Nepali, for standalone PHP and Laravel.",
   "type": "library",
   "license": "MIT",
+  "keywords": ["nepal", "provinces", "districts", "municipalities", "laravel"],
+  "homepage": "https://github.com/kodefarmers/nepaldata",
+  "support": {
+    "issues": "https://github.com/kodefarmers/nepaldata/issues",
+    "source": "https://github.com/kodefarmers/nepaldata"
+  },
+  "require": {
+    "php": ">=7.4 <8.7",
+    "ext-json": "*"
+  },
   "autoload": {
     "psr-4": {
       "KodeFarmers\\NepalData\\": "src/"
@@ -15,10 +25,18 @@
     }
   ],
   "require-dev": {
-    "orchestra/testbench": "^10.0.0"
+    "orchestra/testbench": "^6.48 || ^7.59 || ^8.40 || ^9.19 || ^10.13 || ^11.3.1",
+    "phpstan/phpstan": "^2.4",
+    "phpunit/phpunit": "^9.6 || ^10.5 || ^11.5 || ^12.5"
+  },
+  "suggest": {
+    "laravel/framework": "Enables package auto-discovery, container integration, and the Laravel facade."
   },
   "scripts": {
-    "test": "phpunit"
+    "test": "phpunit",
+    "test:unit": "phpunit --testsuite Unit",
+    "test:integration": "phpunit --testsuite Laravel",
+    "analyse": "phpstan analyse --memory-limit=512M"
   },
   "extra": {
     "laravel": {
